@@ -1,3 +1,4 @@
+
 package com.contrato.clinica.config;
 
 import java.util.List;
@@ -78,8 +79,12 @@ public class SecurityConfig {
 
         CorsConfiguration configuration = new CorsConfiguration();
 
+        // Frontend local e frontend publicado na Vercel
         configuration.setAllowedOrigins(
-                List.of("http://localhost:4200")
+                List.of(
+                        "http://localhost:4200",
+                        "https://digital-contract-management-fronten-neon.vercel.app"
+                )
         );
 
         configuration.setAllowedMethods(
