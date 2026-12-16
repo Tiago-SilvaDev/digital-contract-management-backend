@@ -82,7 +82,6 @@ public class ContratoService {
 
         Contrato contrato = buscarPorToken(token);
 
-        // PERMITIR FINALIZAÇÃO SOMENTE DURANTE O PREENCHIMENTO
         if (!"AGUARDANDO_PREENCHIMENTO".equals(contrato.getStatus())
                 && !"DADOS_PREENCHIDOS".equals(contrato.getStatus())) {
 
@@ -111,7 +110,6 @@ public class ContratoService {
             );
         }
 
-        // CRIAR OU ATUALIZAR CLIENTE
         Cliente cliente;
 
         if (contrato.getCliente() == null) {
@@ -128,7 +126,6 @@ public class ContratoService {
         contrato.setNomeCliente(cliente.getNome());
         contrato.setTelefoneCliente(cliente.getTelefone());
 
-        // SALVAR HISTÓRICO DE SAÚDE
         FinalizarAtendimentoRequest.HistoricoSaude historico =
                 request.historicoSaude();
 
@@ -151,14 +148,11 @@ public class ContratoService {
         contrato.setHipertensao(historico.hipertensao());
         contrato.setOutrasDoencas(historico.outrasDoencas());
 
-        // SALVAR AUTORIZAÇÃO DE IMAGEM
         contrato.setAutorizacaoImagem(autorizacao.trim().toUpperCase());
-
         contrato.setStatus("DADOS_PREENCHIDOS");
 
         contratoRepository.saveAndFlush(contrato);
 
-        // GERAR PDF E ENVIAR PARA AUTENTIQUE
         return gerarESalvarPdf(token);
     }
 
@@ -197,16 +191,12 @@ public class ContratoService {
             );
         }
 
-        // CRIAR UMA ENTIDADE CONTROLADA PELO BACKEND
         Cliente cliente = new Cliente();
 
-        // COPIAR SOMENTE OS CAMPOS PERMITIDOS
         copiarDadosCliente(dadosCliente, cliente);
 
-        // SALVAR CLIENTE
         cliente = clienteRepository.save(cliente);
 
-        // VINCULAR CLIENTE AO CONTRATO
         contrato.setCliente(cliente);
         contrato.setNomeCliente(cliente.getNome());
         contrato.setTelefoneCliente(cliente.getTelefone());
@@ -229,7 +219,6 @@ public class ContratoService {
 
         Contrato contrato = buscarPorToken(token);
 
-        // PERMITIR ALTERAÇÃO SOMENTE DURANTE O PREENCHIMENTO
         if (!"AGUARDANDO_PREENCHIMENTO".equals(contrato.getStatus())
                 && !"DADOS_PREENCHIDOS".equals(contrato.getStatus())) {
 
@@ -268,7 +257,6 @@ public class ContratoService {
 
         Contrato contrato = buscarPorToken(token);
 
-        // PERMITIR ALTERAÇÃO SOMENTE DURANTE O PREENCHIMENTO
         if (!"AGUARDANDO_PREENCHIMENTO".equals(contrato.getStatus())
                 && !"DADOS_PREENCHIDOS".equals(contrato.getStatus())) {
 
@@ -311,7 +299,6 @@ public class ContratoService {
 
             if (contrato.getLinkAssinatura() != null
                     && !contrato.getLinkAssinatura().isBlank()) {
-
                 return contrato;
             }
 
@@ -324,14 +311,12 @@ public class ContratoService {
 
             if ("DOCUMENTO_CRIADO".equals(
                     contrato.getStatusAssinatura())) {
-
                 contrato.setStatusAssinatura("AGUARDANDO_ASSINATURA");
             }
 
             return contratoRepository.save(contrato);
         }
 
-        // PERMITIR NOVO ENVIO SOMENTE COM DADOS PREENCHIDOS
         if (!"DADOS_PREENCHIDOS".equals(contrato.getStatus())) {
             throw new IllegalStateException(
                     "Não é possível gerar o PDF deste contrato no status atual."
@@ -343,7 +328,6 @@ public class ContratoService {
             byte[] arquivoPdf = contratoPdfService.gerarPdf(contrato);
 
             contrato.setArquivoPdf(arquivoPdf);
-
             contrato = contratoRepository.save(contrato);
 
             String email = contrato.getCliente().getEmail();
@@ -354,6 +338,8 @@ public class ContratoService {
                 );
             }
 
+            System.out.println("========== ENVIANDO PDF PARA AUTENTIQUE ==========");
+
             Map<String, Object> resposta =
                     autentiqueService.enviarPdf(
                             arquivoPdf,
@@ -361,20 +347,38 @@ public class ContratoService {
                             email
                     );
 
+            System.out.println("========== RESPOSTA AUTENTIQUE ==========");
+            System.out.println(resposta);
+            System.out.println("==========================================");
+
             String documentoId =
                     autentiqueService.obterIdDocumento(resposta);
+
+            System.out.println("DOCUMENTO CRIADO: " + documentoId);
 
             contrato.setAutentiqueDocumentoId(documentoId);
 
             String linkAssinatura =
                     autentiqueService.obterLinkAssinatura(resposta);
 
+            System.out.println("LINK DIRETO: " + linkAssinatura);
+
             if (linkAssinatura == null || linkAssinatura.isBlank()) {
+
+                System.out.println(
+                        "Link não retornado na criação. Consultando assinatura..."
+                );
 
                 linkAssinatura =
                         autentiqueService.obterLinkAssinaturaExistente(
                                 documentoId
                         );
+            }
+
+            if (linkAssinatura == null || linkAssinatura.isBlank()) {
+                throw new IllegalStateException(
+                        "A Autentique criou o documento, mas não retornou o link."
+                );
             }
 
             contrato.setLinkAssinatura(linkAssinatura);
