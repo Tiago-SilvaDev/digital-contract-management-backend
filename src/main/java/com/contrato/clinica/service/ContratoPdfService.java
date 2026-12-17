@@ -90,21 +90,12 @@ public class ContratoPdfService {
     private void adicionarDadosPessoais(EscritorPdf pdf, Cliente cliente)
             throws IOException {
 
-        pdf.adicionarTitulo("DADOS PESSOAIS DO PACIENTE", 15);
+        pdf.adicionarTitulo("DADOS DO PACIENTE", 15);
 
         pdf.adicionarCampos(
             "Nome", texto(cliente.getNome()),
             "CPF", cpf(cliente.getCpf()),
-            "RG", texto(cliente.getRg()),
-            "Telefone", telefone(cliente.getTelefone()),
-            "E-mail", texto(cliente.getEmail()),
-            "CEP", cep(cliente.getCep()),
-            "Estado", uf(cliente.getEstado()),
-            "Cidade", texto(cliente.getCidade()),
-            "Bairro", texto(cliente.getBairro()),
-            "Logradouro", texto(cliente.getLogradouro()),
-            "Número", texto(cliente.getNumero()),
-            "Complemento", texto(cliente.getComplemento()));
+            "E-mail", texto(cliente.getEmail()));
 
         pdf.adicionarEspaco(20);
     }
@@ -186,10 +177,10 @@ public class ContratoPdfService {
             "CLÁUSULA PRIMEIRA: Este contrato tem como objeto a prestação " +
             "de serviços odontológicos (na área de Dentística), especificamente " +
             "o procedimento com lentes de contato dental em resina composta, " +
-            "executado pela CIRURGIÃ-DENTISTA FABIANE ALMEIDA CINTRA FREIRE; " +
-            "com previsão de custos discriminada e autorização expressa para " +
-            "realizar o tratamento, que passam a integrar este contrato, " +
-            "conforme Consentimento Esclarecido anexo.");
+            "executado pela CIRURGIÃ-DENTISTA FABIANE ALMEIDA CINTRA FREIRE, " +
+            "com os valores previstos na cláusula segunda e autorização " +
+            "expressa para realizar o tratamento, conforme o Termo de " +
+            "Consentimento que integra este documento.");
 
         pdf.adicionarTitulo("PREÇO E PAGAMENTO DOS HONORÁRIOS", 13);
         pdf.adicionarDestaque(
@@ -198,21 +189,22 @@ public class ContratoPdfService {
             formatarValor(contrato.getValor()) +
             ", representando a parte autorizada do tratamento.");
         pdf.adicionarParagrafo(
-            "§ 1º: O valor dos honorários, agora estipulado, poderá ser " +
-            "modificado mediante autorização prévia do(a) PACIENTE em caso " +
-            "de alteração do plano de tratamento.");
+            "§ 1º: O valor dos honorários poderá ser modificado mediante " +
+            "autorização prévia do(a) PACIENTE em caso de alteração do " +
+            "plano de tratamento.");
         pdf.adicionarParagrafo(
             "§ 2º: O plano de tratamento poderá sofrer alterações nos casos " +
-            "em que a própria ciência não tenha alcance para solucionar " +
-            "ou por qualquer motivo que inviabilize a sua execução.");
+            "em que os recursos técnicos e científicos disponíveis não sejam " +
+            "suficientes para solucionar a situação ou quando houver " +
+            "circunstâncias que inviabilizem sua execução.");
         pdf.adicionarParagrafo(
-            "§ 2º: Será considerado abandono ao tratamento quando o(a) " +
-            "PACIENTE não comparecer às sessões, nos casos em que se exigir " +
-            "duas ou mais sessões, e não comunicar ou justificar à " +
-            "CIRURGIÃ-DENTISTA a falta no prazo máximo de 5 (cinco) dias.");
+            "§ 3º: Será considerado abandono do tratamento quando o(a) " +
+            "PACIENTE não comparecer às sessões, nos casos em que forem " +
+            "necessárias duas ou mais sessões, e não comunicar ou justificar " +
+            "a falta à CIRURGIÃ-DENTISTA no prazo máximo de 5 (cinco) dias.");
         pdf.adicionarParagrafo(
-            "§ 3º: Ocorrendo a rescisão contratual por qualquer uma das partes, " +
-            "os honorários ficarão estabelecidos da seguinte maneira:");
+            "§ 4º: Ocorrendo a rescisão contratual por qualquer uma das partes, " +
+            "os honorários serão estabelecidos da seguinte maneira:");
         pdf.adicionarParagrafo(
             "I - Caso ocorra a rescisão por parte do(a) PACIENTE, apenas " +
             "os tratamentos concluídos serão cobrados.");
@@ -221,86 +213,80 @@ public class ContratoPdfService {
             "apenas os tratamentos concluídos serão cobrados.");
         pdf.adicionarParagrafo(
             "III - Em qualquer caso de rescisão, a CIRURGIÃ-DENTISTA " +
-            "providenciará um relatório sobre a condição atual do paciente, " +
-            "de maneira a realizar o ajuste financeiro, com pagamento ou " +
-            "devolução do dinheiro, somente após o qual se considerará " +
-            "rescindido o presente contrato.");
+            "providenciará um relatório sobre a condição atual do(a) paciente, " +
+            "para realizar o ajuste financeiro, com pagamento ou devolução " +
+            "de valores, conforme o caso.");
         pdf.adicionarDestaque(
-            "§ 4º: O não cumprimento de qualquer das obrigações constantes " +
-            "deste contrato implicará, a critério da parte inocente, na " +
-            "rescisão contratual, obrigando-se a parte infratora ao pagamento " +
-            "da multa penal, convencionada em 30% (trinta por cento) do valor " +
-            "total dos honorários, além de ficar responsável por despesas " +
-            "comprovadamente pagas ou assumidas pela parte sem culpa, desde " +
-            "que ocasionadas por esta negociação. E, ainda, as custas " +
-            "relativas a procedimentos legais e honorários advocatícios.");
+            "§ 5º: O não cumprimento das obrigações constantes deste contrato " +
+            "poderá implicar, a critério da parte inocente, na rescisão " +
+            "contratual e na aplicação de multa de 30% (trinta por cento) " +
+            "do valor total dos honorários, além das despesas e custas " +
+            "comprovadamente decorrentes do descumprimento e dos honorários " +
+            "advocatícios cabíveis.");
         pdf.adicionarParagrafo(
-            "§ 5º: O pagamento da penalidade prevista no parágrafo anterior " +
+            "§ 6º: O pagamento da penalidade prevista no parágrafo anterior " +
             "deverá acontecer no prazo máximo de 30 (trinta) dias, contados " +
-            "a partir da rescisão contratual e notificação da parte.");
+            "a partir da rescisão contratual e da notificação da parte.");
 
         pdf.adicionarTitulo("GARANTIAS", 13);
         pdf.adicionarParagrafo(
-            "CLÁUSULA SEXTA: O(A) PACIENTE declara que foi devidamente " +
+            "CLÁUSULA TERCEIRA: O(A) PACIENTE declara que foi devidamente " +
             "informado(a) sobre os propósitos, riscos e alternativas de " +
             "tratamento, bem como que a Odontologia não é uma ciência exata " +
-            "e que o prognóstico razoavelmente esperado, a partir do " +
-            "diagnóstico, poderá não se concretizar diante da resposta " +
-            "biológica do(a) PACIENTE e da própria limitação da ciência.");
+            "e que o prognóstico razoavelmente esperado poderá não se " +
+            "concretizar diante da resposta biológica do(a) PACIENTE e das " +
+            "limitações da ciência.");
         pdf.adicionarParagrafo(
             "§ 1º: São garantidas ao(à) PACIENTE a qualidade do serviço " +
             "prestado e a assistência enquanto estiver com as lentes de " +
             "contato. O(A) PACIENTE declara estar ciente de que a assistência " +
             "e a manutenção não estão incluídas no preço dos honorários " +
-            "deste contrato, devendo pagar a quantia determinada pela " +
-            "CIRURGIÃ-DENTISTA no momento oportuno.");
+            "deste contrato, sendo cobradas à parte, conforme os valores " +
+            "informados na Carta de Informação ao Paciente.");
         pdf.adicionarDestaque(
-            "§ 2º: O(A) PACIENTE declara estar ciente de que não possui " +
-            "garantia de fratura (quebra) nem de alteração de cor, já que " +
-            "depende do seu cuidado pessoal.");
+            "§ 2º: O(A) PACIENTE declara estar ciente de que não há garantia " +
+            "contra fraturas (quebras) ou alterações de cor decorrentes de " +
+            "seus cuidados e hábitos pessoais, ressalvada a garantia de 1 " +
+            "(um) mês para ajustes e quebras, nas condições previstas na " +
+            "Carta de Informação ao Paciente.");
         pdf.adicionarParagrafo(
-            "§ 3º: O(A) PACIENTE deverá realizar a manutenção de 6 (seis) " +
-            "em 6 (seis) meses ou no máximo 12 (doze) meses. Se não fizer " +
-            "neste período, a CIRURGIÃ-DENTISTA não se responsabilizará " +
-            "por eventuais danos causados exclusivamente pela negligência " +
-            "(falta de cuidado) do(a) PACIENTE.");
+            "§ 3º: O(A) PACIENTE deverá realizar a manutenção nos intervalos " +
+            "informados na Carta de Informação ao Paciente (a cada 6 meses, " +
+            "ou a cada 4 meses para pacientes fumantes). A ausência de " +
+            "manutenção poderá afastar a responsabilidade da " +
+            "CIRURGIÃ-DENTISTA por danos causados exclusivamente pela " +
+            "negligência ou falta de cuidado do(a) PACIENTE.");
 
         pdf.adicionarTitulo("PRONTUÁRIO DO PACIENTE", 13);
         pdf.adicionarParagrafo(
-            "CLÁUSULA DÉCIMA: A CIRURGIÃ-DENTISTA tem o dever de elaborar " +
+            "CLÁUSULA QUARTA: A CIRURGIÃ-DENTISTA tem o dever de elaborar " +
             "e manter atualizado o prontuário do(a) PACIENTE, sendo garantido " +
             "seu acesso sempre que for solicitado, podendo receber o original " +
             "do documento, mediante recibo discriminado de entrega.");
         pdf.adicionarParagrafo(
             "Parágrafo Único: Caso o(a) PACIENTE solicite sua documentação " +
             "radiográfica e demais exames, a CIRURGIÃ-DENTISTA se compromete " +
-            "a lhe entregar os documentos originais, após sua duplicação " +
-            "para arquivo do consultório. Caso a CIRURGIÃ-DENTISTA tenha " +
-            "pagado pelos exames, o(a) paciente deverá pagar o preço " +
-            "da duplicação.");
+            "a fornecer os documentos, observadas as regras aplicáveis à " +
+            "guarda e à entrega dos originais e de suas cópias.");
 
         pdf.adicionarTitulo("FORO", 13);
         pdf.adicionarParagrafo(
-            "CLÁUSULA DÉCIMA PRIMEIRA: As partes elegem o foro da Comarca " +
-            "de Goiânia/GO para dirimir qualquer controvérsia decorrente " +
-            "deste contrato.");
+            "CLÁUSULA QUINTA: Fica indicado o foro da Circunscrição Judiciária " +
+            "de Brasília/DF para tratar de controvérsias decorrentes deste " +
+            "contrato, respeitadas as regras legais aplicáveis e os direitos " +
+            "do consumidor quanto ao foro legalmente competente.");
         pdf.adicionarParagrafo(
-            "E, por estarem justas, cientes e de acordo com todas as cláusulas " +
-            "e condições, as partes assinam este instrumento em 02 (duas) " +
-            "vias de igual teor, para que " +
-            "produza todos os efeitos legais.");
+            "E, por estarem justas, cientes e de acordo com as cláusulas e " +
+            "condições deste instrumento, as partes formalizam sua assinatura " +
+            "eletrônica, para que produza os efeitos legais.");
     }
 
     private void adicionarIdentificacaoPaciente(EscritorPdf pdf, Cliente cliente)
             throws IOException {
 
         pdf.adicionarParagrafo("Nome: " + texto(cliente.getNome()));
-        pdf.adicionarParagrafo("RG: " + texto(cliente.getRg()));
         pdf.adicionarParagrafo("CPF: " + cpf(cliente.getCpf()));
-        pdf.adicionarParagrafo("Endereço: " + endereco(cliente));
-        pdf.adicionarParagrafo("Bairro: " + texto(cliente.getBairro()));
-        pdf.adicionarParagrafo("Cidade: " + texto(cliente.getCidade()));
-        pdf.adicionarParagrafo("Estado: " + uf(cliente.getEstado()));
+        pdf.adicionarParagrafo("E-mail: " + texto(cliente.getEmail()));
     }
 
     // =========================================================
@@ -405,7 +391,7 @@ public class ContratoPdfService {
             "Pacientes fumantes: manutenção a cada 4 meses.");
         pdf.adicionarDestaque(
             "O valor informado para a manutenção é de R$ 350,00, podendo " +
-            "sofrer alterações sem aviso prévio.");
+            "ser reajustado mediante comunicação prévia ao(à) paciente.");
 
         pdf.adicionarTitulo("8. GARANTIA E REPAROS", 13);
         pdf.adicionarParagrafo(
@@ -418,7 +404,8 @@ public class ContratoPdfService {
             "diferentes de sua função natural.");
         pdf.adicionarDestaque(
             "Após o prazo de garantia, o valor informado para reparo é de " +
-            "R$ 250,00 por lente, podendo sofrer alterações sem aviso prévio.");
+            "R$ 250,00 por lente, podendo ser reajustado mediante " +
+            "comunicação prévia ao(à) paciente.");
 
         pdf.adicionarTitulo("9. COLORAÇÃO E RESULTADO ESTÉTICO", 13);
         pdf.adicionarParagrafo(
@@ -457,8 +444,8 @@ public class ContratoPdfService {
             "com lentes de contato dental em resina composta.");
 
         pdf.adicionarParagrafo("Nome completo: " + texto(cliente.getNome()));
-        pdf.adicionarParagrafo("RG: " + texto(cliente.getRg()));
         pdf.adicionarParagrafo("CPF: " + cpf(cliente.getCpf()));
+        pdf.adicionarParagrafo("E-mail: " + texto(cliente.getEmail()));
 
         pdf.adicionarTitulo("1. CIÊNCIA SOBRE O TRATAMENTO", 13);
         pdf.adicionarParagrafo(
@@ -519,8 +506,8 @@ public class ContratoPdfService {
             "de sua imagem e manifesta sua decisão livre e voluntária.");
 
         pdf.adicionarParagrafo("Nome completo: " + texto(cliente.getNome()));
-        pdf.adicionarParagrafo("RG: " + texto(cliente.getRg()));
         pdf.adicionarParagrafo("CPF: " + cpf(cliente.getCpf()));
+        pdf.adicionarParagrafo("E-mail: " + texto(cliente.getEmail()));
 
         pdf.adicionarTitulo("1. FINALIDADE DA AUTORIZAÇÃO", 13);
         pdf.adicionarParagrafo(
@@ -654,7 +641,7 @@ public class ContratoPdfService {
             "Pacientes fumantes: manutenção a cada 4 (quatro) meses.");
         pdf.adicionarDestaque(
             "O valor informado para a manutenção é de R$ 350,00, podendo " +
-            "sofrer alterações sem aviso prévio.");
+            "ser reajustado mediante comunicação prévia ao(à) paciente.");
         pdf.adicionarParagrafo(
             "A manutenção tem como objetivo conservar o acabamento e o brilho " +
             "da resina. Ela não tem a finalidade de alterar a cor das lentes " +
@@ -671,7 +658,8 @@ public class ContratoPdfService {
             "das lentes.");
         pdf.adicionarDestaque(
             "Após o período de garantia, o valor informado para reparo é de " +
-            "R$ 250,00 por lente, podendo sofrer alterações sem aviso prévio.");
+            "R$ 250,00 por lente, podendo ser reajustado mediante " +
+            "comunicação prévia ao(à) paciente.");
 
         pdf.adicionarTitulo("6. CONSIDERAÇÕES IMPORTANTES", 13);
         pdf.adicionarParagrafo(
