@@ -1,4 +1,3 @@
-
 package com.contrato.clinica.controller;
 
 import com.contrato.clinica.dto.ClienteAdminResponse;
@@ -20,6 +19,7 @@ import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -210,11 +210,53 @@ public class ContratoController {
     public ResponseEntity<ContratoPublicoResponse> buscarContratoPorToken(
             @PathVariable String token) {
 
-        Contrato contrato = contratoService.buscarPorToken(token);
+        Contrato c = contratoService.buscarPorToken(token);
+        Cliente d = c.getCliente();
+
+        ClienteAdminResponse cliente = d == null ? null : new ClienteAdminResponse(
+                d.getNome(),
+                d.getCpf(),
+                d.getRg(),
+                d.getTelefone(),
+                d.getEmail(),
+                d.getCep(),
+                d.getEstado(),
+                d.getCidade(),
+                d.getBairro(),
+                d.getLogradouro(),
+                d.getNumero(),
+                d.getComplemento()
+        );
+
+        Map<String, Object> h = new LinkedHashMap<>();
+        h.put("tratamentoMedico", c.getTratamentoMedico());
+        h.put("medicamentos", c.getMedicamentos());
+        h.put("medicamentosQuais", c.getMedicamentosQuais());
+        h.put("doenteOuHospitalizado", c.getDoenteOuHospitalizado());
+        h.put("convulsoes", c.getConvulsoes());
+        h.put("problemasSanguineos", c.getProblemasSanguineos());
+        h.put("problemasAnestesia", c.getProblemasAnestesia());
+        h.put("traumaFace", c.getTraumaFace());
+        h.put("gravida", c.getGravida());
+        h.put("febreReumatica", c.getFebreReumatica());
+        h.put("problemasCardiacos", c.getProblemasCardiacos());
+        h.put("problemasRenais", c.getProblemasRenais());
+        h.put("problemasGastricos", c.getProblemasGastricos());
+        h.put("problemasRespiratorios", c.getProblemasRespiratorios());
+        h.put("diabetes", c.getDiabetes());
+        h.put("aids", c.getAids());
+        h.put("hipertensao", c.getHipertensao());
+        h.put("outrasDoencas", c.getOutrasDoencas());
 
         ContratoPublicoResponse resposta = new ContratoPublicoResponse(
-                contrato.getNomeCliente(),
-                contrato.getValor()
+                c.getNomeCliente(),
+                c.getValor(),
+                c.getStatus(),
+                cliente,
+                h,
+                c.getAutorizacaoImagem(),
+                c.getArquivoPdf() != null,
+                c.getLinkAssinatura()
         );
 
         return ResponseEntity.ok(resposta);

@@ -1,3 +1,4 @@
+
 package com.contrato.clinica.service;
 
 import com.contrato.clinica.dto.FinalizarAtendimentoRequest;
@@ -173,15 +174,17 @@ public class ContratoService {
         destino.setComplemento(origem.getComplemento());
     }
 
-    // PREENCHER DADOS DO CLIENTE
+    // PREENCHER OU ATUALIZAR DADOS DO CLIENTE
     @Transactional
     public Contrato preencherContrato(String token, Cliente dadosCliente) {
 
         Contrato contrato = buscarPorToken(token);
 
-        if (!"AGUARDANDO_PREENCHIMENTO".equals(contrato.getStatus())) {
+        if (!"AGUARDANDO_PREENCHIMENTO".equals(contrato.getStatus())
+                && !"DADOS_PREENCHIDOS".equals(contrato.getStatus())) {
+
             throw new IllegalStateException(
-                    "Este contrato não está aguardando preenchimento."
+                    "Este contrato não permite mais alterações."
             );
         }
 
@@ -191,7 +194,21 @@ public class ContratoService {
             );
         }
 
-        Cliente cliente = new Cliente();
+        if (contrato.getArquivoPdf() != null
+                || contrato.getAutentiqueDocumentoId() != null) {
+
+            throw new IllegalStateException(
+                    "Este contrato já possui um documento gerado e não pode ser alterado."
+            );
+        }
+
+        Cliente cliente;
+
+        if (contrato.getCliente() != null) {
+            cliente = contrato.getCliente();
+        } else {
+            cliente = new Cliente();
+        }
 
         copiarDadosCliente(dadosCliente, cliente);
 
@@ -200,6 +217,7 @@ public class ContratoService {
         contrato.setCliente(cliente);
         contrato.setNomeCliente(cliente.getNome());
         contrato.setTelefoneCliente(cliente.getTelefone());
+
         contrato.setStatus("DADOS_PREENCHIDOS");
 
         return contratoRepository.save(contrato);
