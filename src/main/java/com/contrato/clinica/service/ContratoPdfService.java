@@ -54,7 +54,6 @@ public class ContratoPdfService {
 
             adicionarCabecalho(pdf);
             adicionarDadosPessoais(pdf, cliente);
-            adicionarHistoricoSaude(pdf, contrato);
             adicionarContratoPrestacao(pdf, contrato, cliente);
             adicionarCartaInformacao(pdf);
             adicionarTermoConsentimento(pdf, cliente);
@@ -96,49 +95,6 @@ public class ContratoPdfService {
             "Nome", texto(cliente.getNome()),
             "CPF", cpf(cliente.getCpf()),
             "E-mail", texto(cliente.getEmail()));
-
-        pdf.adicionarEspaco(20);
-    }
-
-    // =========================================================
-    // HISTÓRICO DE SAÚDE
-    // =========================================================
-
-    private void adicionarHistoricoSaude(EscritorPdf pdf, Contrato contrato)
-            throws IOException {
-
-        pdf.adicionarTitulo("HISTÓRICO DE SAÚDE", 16);
-        pdf.adicionarTitulo("1. INFORMAÇÕES MÉDICAS", 12);
-
-        pdf.adicionarCampos(
-            "Está em tratamento médico", texto(contrato.getTratamentoMedico()),
-            "Faz uso de medicamentos", texto(contrato.getMedicamentos()),
-            "Quais medicamentos", texto(contrato.getMedicamentosQuais()),
-            "Esteve doente ou hospitalizado", texto(contrato.getDoenteOuHospitalizado()),
-            "Possui histórico de convulsões", texto(contrato.getConvulsoes()));
-
-        pdf.adicionarEspaco(12);
-        pdf.adicionarTitulo("2. CONDIÇÕES DE SAÚDE", 12);
-
-        pdf.adicionarCampos(
-            "Problemas sanguíneos", texto(contrato.getProblemasSanguineos()),
-            "Problemas com anestesia", texto(contrato.getProblemasAnestesia()),
-            "Febre reumática", texto(contrato.getFebreReumatica()),
-            "Problemas cardíacos", texto(contrato.getProblemasCardiacos()),
-            "Problemas renais", texto(contrato.getProblemasRenais()),
-            "Problemas gástricos", texto(contrato.getProblemasGastricos()),
-            "Problemas respiratórios", texto(contrato.getProblemasRespiratorios()),
-            "Diabetes", texto(contrato.getDiabetes()),
-            "AIDS", texto(contrato.getAids()),
-            "Hipertensão", texto(contrato.getHipertensao()));
-
-        pdf.adicionarEspaco(12);
-        pdf.adicionarTitulo("3. INFORMAÇÕES ADICIONAIS", 12);
-
-        pdf.adicionarCampos(
-            "Trauma na face", texto(contrato.getTraumaFace()),
-            "Gravidez", texto(contrato.getGravida()),
-            "Outras doenças", texto(contrato.getOutrasDoencas()));
 
         pdf.adicionarEspaco(20);
     }
