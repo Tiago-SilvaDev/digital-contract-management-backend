@@ -3,6 +3,7 @@ package com.contrato.clinica.service;
 
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 import tools.jackson.databind.ObjectMapper;
@@ -54,7 +55,10 @@ public class AutentiqueService {
     public Map<String, Object> enviarPdf(
             byte[] arquivo,
             String nomeArquivo,
-            String email) {
+            String email,
+            int paginaAssinatura,
+            double xAssinatura,
+            double yAssinatura) {
 
         String query = """
                 mutation CreateDocumentMutation(
@@ -89,10 +93,17 @@ public class AutentiqueService {
                 "name", nomeArquivo
         );
 
-        Map<String, Object> signer = Map.of(
-                "email", email,
-                "action", "SIGN"
-        );
+        // Posição da assinatura do paciente (x e y em % da página).
+        Map<String, Object> posicao = new LinkedHashMap<>();
+        posicao.put("x", String.format(Locale.US, "%.1f", xAssinatura));
+        posicao.put("y", String.format(Locale.US, "%.1f", yAssinatura));
+        posicao.put("z", paginaAssinatura);
+        posicao.put("element", "SIGNATURE");
+
+        Map<String, Object> signer = new LinkedHashMap<>();
+        signer.put("email", email);
+        signer.put("action", "SIGN");
+        signer.put("positions", List.of(posicao));
 
         Map<String, Object> variables = new LinkedHashMap<>();
         variables.put("document", document);

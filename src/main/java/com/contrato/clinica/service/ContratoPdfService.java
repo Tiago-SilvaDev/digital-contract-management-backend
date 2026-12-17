@@ -31,7 +31,24 @@ public class ContratoPdfService {
     private static final DateTimeFormatter FORMATO_DATA =
         DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
+    // Posição da assinatura do paciente, em % da página.
+    // Se, no teste, a assinatura ficar deslocada, ajuste só estes dois valores.
+    private static final double X_ASSINATURA = 9.0;
+    private static final double AJUSTE_Y_ASSINATURA = 0.0;
+
+    // Resultado da geração: o PDF e onde a assinatura do paciente deve ficar.
+    public record PdfGerado(
+            byte[] arquivo,
+            int paginaAssinatura,
+            double xAssinatura,
+            double yAssinatura) {
+    }
+
     public byte[] gerarPdf(Contrato contrato) throws IOException {
+        return gerarPdfComPosicao(contrato).arquivo();
+    }
+
+    public PdfGerado gerarPdfComPosicao(Contrato contrato) throws IOException {
 
         if (contrato == null) {
             throw new IllegalArgumentException("Contrato não informado.");
@@ -61,13 +78,22 @@ public class ContratoPdfService {
             adicionarInstrucoesPosProcedimento(pdf);
 
             // Assinatura única, somente no final do documento.
-            adicionarAssinaturas(pdf, cliente);
+            float topoAssinatura = adicionarAssinaturas(pdf, cliente);
 
             pdf.fecharPagina();
 
+            // A assinatura fica sempre na última página do documento.
+            int ultimaPagina = documento.getNumberOfPages();
+
             documento.save(saida);
 
-            return saida.toByteArray();
+            // Posição em % da página, medida a partir do topo.
+            double y = (EscritorPdf.ALTURA_PAGINA - topoAssinatura)
+                / EscritorPdf.ALTURA_PAGINA * 100.0
+                + AJUSTE_Y_ASSINATURA;
+
+            return new PdfGerado(
+                saida.toByteArray(), ultimaPagina, X_ASSINATURA, y);
         }
     }
 
@@ -634,11 +660,12 @@ public class ContratoPdfService {
     // DATA E ASSINATURAS (somente no final)
     // =========================================================
 
-    private void adicionarAssinaturas(EscritorPdf pdf, Cliente cliente)
+    // Devolve a posição vertical (em pontos) onde fica o espaço da assinatura.
+    private float adicionarAssinaturas(EscritorPdf pdf, Cliente cliente)
             throws IOException {
 
-        // Mantém data e assinaturas juntas na mesma página.
-        pdf.garantirEspaco(200);
+        // Mantém data, texto e assinaturas juntos na mesma página.
+        pdf.garantirEspaco(280);
 
         adicionarDataDocumento(pdf);
 
@@ -650,11 +677,18 @@ public class ContratoPdfService {
             "a todos os documentos deste arquivo.");
 
         pdf.adicionarEspaco(10);
+
+        // Espaço livre onde a Autentique coloca a assinatura do paciente.
+        float topoAssinatura = pdf.posicaoAtual();
+        pdf.adicionarEspaco(70);
+
         pdf.adicionarCampos(
             "Paciente",
             texto(cliente.getNome()) + "\nCPF: " + cpf(cliente.getCpf()),
             "Cirurgiã-dentista",
             "Dra. Fabiane Almeida Cintra Freire\nCRO/DF nº 9980");
+
+        return topoAssinatura;
     }
 
     private void adicionarDataDocumento(EscritorPdf pdf) throws IOException {
@@ -755,7 +789,7 @@ public class ContratoPdfService {
 
         private static final float MARGEM = 55;
         private static final float LARGURA_PAGINA = PDRectangle.A4.getWidth();
-        private static final float ALTURA_PAGINA = PDRectangle.A4.getHeight();
+        static final float ALTURA_PAGINA = PDRectangle.A4.getHeight();
 
         private static final float LIMITE_INFERIOR = 75;
         private static final float RECUO_LISTA = 18;
@@ -1209,6 +1243,10 @@ public class ContratoPdfService {
             }
 
             posicaoY -= tamanho + entreLinhas;
+        }
+
+        private float posicaoAtual() {
+            return posicaoY;
         }
 
         private void adicionarEspaco(float espaco) {
