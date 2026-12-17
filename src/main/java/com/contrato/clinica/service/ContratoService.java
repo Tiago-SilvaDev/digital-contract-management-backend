@@ -194,13 +194,7 @@ public class ContratoService {
             );
         }
 
-        if (contrato.getArquivoPdf() != null
-                || contrato.getAutentiqueDocumentoId() != null) {
-
-            throw new IllegalStateException(
-                    "Este contrato já possui um documento gerado e não pode ser alterado."
-            );
-        }
+        validarSemDocumentoGerado(contrato);
 
         Cliente cliente;
 
@@ -236,6 +230,8 @@ public class ContratoService {
         }
 
         Contrato contrato = buscarPorToken(token);
+
+        validarSemDocumentoGerado(contrato);
 
         if (!"AGUARDANDO_PREENCHIMENTO".equals(contrato.getStatus())
                 && !"DADOS_PREENCHIDOS".equals(contrato.getStatus())) {
@@ -275,6 +271,8 @@ public class ContratoService {
 
         Contrato contrato = buscarPorToken(token);
 
+        validarSemDocumentoGerado(contrato);
+
         if (!"AGUARDANDO_PREENCHIMENTO".equals(contrato.getStatus())
                 && !"DADOS_PREENCHIDOS".equals(contrato.getStatus())) {
 
@@ -297,6 +295,18 @@ public class ContratoService {
         );
 
         return contratoRepository.save(contrato);
+    }
+
+    // IMPEDIR ALTERAÇÕES DEPOIS QUE O DOCUMENTO FOI GERADO
+    private void validarSemDocumentoGerado(Contrato contrato) {
+
+        if (contrato.getArquivoPdf() != null
+                || contrato.getAutentiqueDocumentoId() != null) {
+
+            throw new IllegalStateException(
+                    "Este contrato já possui um documento gerado e não pode ser alterado."
+            );
+        }
     }
 
     // GERAR PDF E ENVIAR PARA AUTENTIQUE
@@ -343,7 +353,10 @@ public class ContratoService {
 
         try {
 
-            byte[] arquivoPdf = contratoPdfService.gerarPdf(contrato);
+            ContratoPdfService.PdfGerado pdfGerado =
+                    contratoPdfService.gerarPdfComPosicao(contrato);
+
+            byte[] arquivoPdf = pdfGerado.arquivo();
 
             contrato.setArquivoPdf(arquivoPdf);
             contrato = contratoRepository.save(contrato);
@@ -362,12 +375,11 @@ public class ContratoService {
                     autentiqueService.enviarPdf(
                             arquivoPdf,
                             "Contrato_" + contrato.getNomeCliente() + ".pdf",
-                            email
+                            email,
+                            pdfGerado.paginaAssinatura(),
+                            pdfGerado.xAssinatura(),
+                            pdfGerado.yAssinatura()
                     );
-
-            System.out.println("========== RESPOSTA AUTENTIQUE ==========");
-            System.out.println(resposta);
-            System.out.println("==========================================");
 
             String documentoId =
                     autentiqueService.obterIdDocumento(resposta);
@@ -378,8 +390,6 @@ public class ContratoService {
 
             String linkAssinatura =
                     autentiqueService.obterLinkAssinatura(resposta);
-
-            System.out.println("LINK DIRETO: " + linkAssinatura);
 
             if (linkAssinatura == null || linkAssinatura.isBlank()) {
 
