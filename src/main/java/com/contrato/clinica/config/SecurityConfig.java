@@ -1,4 +1,3 @@
-
 package com.contrato.clinica.config;
 
 import java.util.List;
@@ -32,7 +31,7 @@ public class SecurityConfig {
 
         return http
 
-                .cors(cors -> {})
+                .cors(cors -> cors.configurationSource(corsConfigurationSource()))
 
                 .csrf(csrf -> csrf.disable())
 
@@ -41,28 +40,21 @@ public class SecurityConfig {
 
                 .authorizeHttpRequests(auth -> auth
 
-                        // Permitir requisições CORS
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
 
-                        // Autenticação
                         .requestMatchers("/api/auth/**").permitAll()
 
-                        // Preenchimento público de contratos
                         .requestMatchers("/api/contratos/publico/**").permitAll()
 
-                        // Cadastro público de clientes
                         .requestMatchers(HttpMethod.POST, "/api/clientes").permitAll()
 
-                        // Sincronização da assinatura: somente administrador
                         .requestMatchers(
                                 HttpMethod.POST,
                                 "/api/contratos/*/sincronizar-assinatura"
                         ).hasRole("ADMIN")
 
-                        // Demais operações de contratos: somente administrador
                         .requestMatchers("/api/contratos/**").hasRole("ADMIN")
 
-                        // Qualquer outra rota exige autenticação
                         .anyRequest().authenticated()
                 )
 
@@ -79,7 +71,6 @@ public class SecurityConfig {
 
         CorsConfiguration configuration = new CorsConfiguration();
 
-        // Frontend local e frontend publicado na Vercel
         configuration.setAllowedOrigins(
                 List.of(
                         "http://localhost:4200",

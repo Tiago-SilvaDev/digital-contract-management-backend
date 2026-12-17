@@ -122,6 +122,7 @@ public class AutentiqueService {
         };
 
         HttpHeaders headersArquivo = new HttpHeaders();
+
         headersArquivo.setContentType(MediaType.APPLICATION_PDF);
 
         headersArquivo.setContentDispositionFormData(
@@ -227,7 +228,7 @@ public class AutentiqueService {
             );
         }
 
-        // Procuramos uma assinatura que ainda não tenha sido concluída.
+        // PROCURAR UM SIGNATÁRIO COM AÇÃO DEFINIDA E ASSINATURA PENDENTE
         Map<?, ?> assinaturaEscolhida = null;
 
         for (Object item : assinaturas) {
@@ -236,14 +237,35 @@ public class AutentiqueService {
                 continue;
             }
 
+            // Verificar se possui identificador.
             if (assinatura.get("public_id") == null) {
                 continue;
             }
 
+            // Ignorar assinaturas sem ação definida.
+            Object actionObjeto = assinatura.get("action");
+
+            if (!(actionObjeto instanceof Map<?, ?> action)) {
+                continue;
+            }
+
+            Object nomeAcao = action.get("name");
+
+            if (nomeAcao == null || nomeAcao.toString().isBlank()) {
+                continue;
+            }
+
+            // Considerar somente quem realmente precisa assinar.
+            if (!"SIGN".equals(nomeAcao.toString())) {
+                continue;
+            }
+
+            // Ignorar quem já assinou.
             if (assinatura.get("signed") != null) {
                 continue;
             }
 
+            // Ignorar quem recusou.
             if (assinatura.get("rejected") != null) {
                 continue;
             }
@@ -254,17 +276,15 @@ public class AutentiqueService {
 
         if (assinaturaEscolhida == null) {
             throw new IllegalStateException(
-                    "Não foi encontrada uma assinatura pendente para este documento."
+                    "Não foi encontrado um signatário com ação SIGN "
+                            + "e assinatura pendente."
             );
         }
 
         String publicId =
                 assinaturaEscolhida.get("public_id").toString();
 
-        /*
-         * Solicitamos um link para a assinatura existente.
-         * Não criamos outro documento.
-         */
+        // GERAR LINK PARA O SIGNATÁRIO EXISTENTE
         String query = """
                 mutation {
                     createLinkToSignature(
