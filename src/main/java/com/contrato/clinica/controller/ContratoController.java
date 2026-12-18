@@ -262,6 +262,49 @@ public class ContratoController {
         return ResponseEntity.ok(resposta);
     }
 
+    // CONSULTAR STATUS DA ASSINATURA PELO TOKEN PÚBLICO
+    @GetMapping("/publico/{token}/status-assinatura")
+    public ResponseEntity<Map<String, Object>> consultarStatusAssinatura(
+            @PathVariable String token) {
+
+        Contrato contrato = contratoService.buscarPorToken(token);
+
+        if ("AGUARDANDO_ASSINATURA".equals(contrato.getStatusAssinatura())) {
+
+            try {
+
+                contrato = contratoService.sincronizarAssinatura(
+                        contrato.getId().longValue()
+                );
+
+            } catch (RuntimeException e) {
+
+                System.out.println(
+                        "Não foi possível sincronizar a assinatura: "
+                                + e.getMessage()
+                );
+            }
+        }
+
+        Map<String, Object> resposta = new LinkedHashMap<>();
+
+        resposta.put(
+                "statusAssinatura",
+                contrato.getStatusAssinatura() != null
+                        ? contrato.getStatusAssinatura()
+                        : ""
+        );
+
+        resposta.put(
+                "linkAssinatura",
+                contrato.getLinkAssinatura() != null
+                        ? contrato.getLinkAssinatura()
+                        : ""
+        );
+
+        return ResponseEntity.ok(resposta);
+    }
+
     // PREENCHER DADOS DO CLIENTE
     @PostMapping("/publico/{token}/preencher")
     public ResponseEntity<Void> preencherContrato(
