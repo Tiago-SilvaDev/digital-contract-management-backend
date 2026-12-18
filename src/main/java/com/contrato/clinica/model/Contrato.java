@@ -82,7 +82,7 @@ public class Contrato {
     @Column(name = "trauma_face", columnDefinition = "TEXT")
     private String traumaFace;
 
-    @Column(name = "gravida", length = 10)
+    @Column(name = "gravida", length = 20)
     private String gravida;
 
     @Column(name = "febre_reumatica", columnDefinition = "TEXT")
