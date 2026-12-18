@@ -78,6 +78,13 @@ public class SecurityConfig {
                 )
         );
 
+        configuration.setAllowedOriginPatterns(
+                List.of(
+                        "https://digital-contract-management-frontend-*-tiago-barbearia.vercel.app",
+                        "https://digital-contract-management-frontend*.vercel.app"
+                )
+        );
+
         configuration.setAllowedMethods(
                 List.of("GET", "POST", "PUT", "DELETE", "OPTIONS")
         );
