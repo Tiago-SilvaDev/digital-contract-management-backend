@@ -1,4 +1,3 @@
-
 package com.contrato.clinica.service;
 
 import com.contrato.clinica.dto.FinalizarAtendimentoRequest;
@@ -12,6 +11,7 @@ import java.io.IOException;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 
 import org.springframework.stereotype.Service;
@@ -111,13 +111,8 @@ public class ContratoService {
             );
         }
 
-        Cliente cliente;
-
-        if (contrato.getCliente() == null) {
-            cliente = new Cliente();
-        } else {
-            cliente = contrato.getCliente();
-        }
+        Cliente cliente =
+                obterClienteParaContrato(contrato, request.dadosCliente());
 
         copiarDadosCliente(request.dadosCliente(), cliente);
 
@@ -157,11 +152,40 @@ public class ContratoService {
         return gerarESalvarPdf(token);
     }
 
+    // CPF SOMENTE COM NÚMEROS
+    private String somenteNumeros(String valor) {
+        return valor == null ? null : valor.replaceAll("\\D", "");
+    }
+
+    // ESCOLHER O CLIENTE DO CONTRATO: UM MESMO CPF PODE TER VÁRIOS CONTRATOS
+    private Cliente obterClienteParaContrato(
+            Contrato contrato,
+            Cliente dadosCliente) {
+
+        String cpf = somenteNumeros(dadosCliente.getCpf());
+
+        if (cpf != null && !cpf.isEmpty()) {
+
+            Optional<Cliente> existente =
+                    clienteRepository.findFirstByCpf(cpf);
+
+            if (existente.isPresent()) {
+                return existente.get();
+            }
+        }
+
+        if (contrato.getCliente() != null) {
+            return contrato.getCliente();
+        }
+
+        return new Cliente();
+    }
+
     // COPIAR DADOS PESSOAIS DO CLIENTE
     private void copiarDadosCliente(Cliente origem, Cliente destino) {
 
         destino.setNome(origem.getNome());
-        destino.setCpf(origem.getCpf());
+        destino.setCpf(somenteNumeros(origem.getCpf()));
         destino.setRg(origem.getRg());
         destino.setTelefone(origem.getTelefone());
         destino.setEmail(origem.getEmail());
@@ -196,13 +220,8 @@ public class ContratoService {
 
         validarSemDocumentoGerado(contrato);
 
-        Cliente cliente;
-
-        if (contrato.getCliente() != null) {
-            cliente = contrato.getCliente();
-        } else {
-            cliente = new Cliente();
-        }
+        Cliente cliente =
+                obterClienteParaContrato(contrato, dadosCliente);
 
         copiarDadosCliente(dadosCliente, cliente);
 
