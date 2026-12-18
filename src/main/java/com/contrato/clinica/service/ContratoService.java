@@ -1,3 +1,4 @@
+
 package com.contrato.clinica.service;
 
 import com.contrato.clinica.dto.FinalizarAtendimentoRequest;
@@ -427,16 +428,33 @@ public class ContratoService {
                         "Link não retornado na criação. Consultando assinatura..."
                 );
 
-                linkAssinatura =
-                        autentiqueService.obterLinkAssinaturaExistente(
-                                documentoId
-                        );
+                // O documento JÁ existe na Autentique. Se a consulta do link
+                // falhar, o ID do documento precisa ser mantido para que a
+                // próxima tentativa reaproveite este documento, em vez de
+                // criar outro e enviar um segundo e-mail ao paciente.
+                try {
+
+                    linkAssinatura =
+                            autentiqueService.obterLinkAssinaturaExistente(
+                                    documentoId
+                            );
+
+                } catch (RuntimeException e) {
+
+                    System.out.println(
+                            "Não foi possível obter o link agora: "
+                                    + e.getMessage()
+                    );
+
+                    linkAssinatura = null;
+                }
             }
 
             if (linkAssinatura == null || linkAssinatura.isBlank()) {
-                throw new IllegalStateException(
-                        "A Autentique criou o documento, mas não retornou o link."
-                );
+
+                contrato.setStatusAssinatura("DOCUMENTO_CRIADO");
+
+                return contratoRepository.save(contrato);
             }
 
             contrato.setLinkAssinatura(linkAssinatura);
