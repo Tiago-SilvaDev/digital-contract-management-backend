@@ -351,6 +351,16 @@ public class ContratoService {
             );
         }
 
+        String cpfCliente = contrato.getCliente().getCpf();
+
+        if (cpfCliente == null
+                || cpfCliente.replaceAll("\\D", "").length() != 11) {
+            throw new IllegalStateException(
+                    "O CPF do paciente é obrigatório e deve ter 11 dígitos "
+                            + "para gerar a assinatura."
+            );
+        }
+
         try {
 
             ContratoPdfService.PdfGerado pdfGerado =
@@ -376,6 +386,7 @@ public class ContratoService {
                             arquivoPdf,
                             "Contrato_" + contrato.getNomeCliente() + ".pdf",
                             email,
+                            contrato.getCliente().getCpf(),
                             pdfGerado.paginaAssinatura(),
                             pdfGerado.xAssinatura(),
                             pdfGerado.yAssinatura()

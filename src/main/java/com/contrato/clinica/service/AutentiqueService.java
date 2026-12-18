@@ -56,6 +56,7 @@ public class AutentiqueService {
             byte[] arquivo,
             String nomeArquivo,
             String email,
+            String cpf,
             int paginaAssinatura,
             double xAssinatura,
             double yAssinatura) {
@@ -104,6 +105,18 @@ public class AutentiqueService {
         signer.put("email", email);
         signer.put("action", "SIGN");
         signer.put("positions", List.of(posicao));
+
+        // Exige o CPF do paciente: só quem tem esse CPF consegue assinar.
+        String cpfNumeros = cpf == null ? "" : cpf.replaceAll("\\D", "");
+
+        if (cpfNumeros.length() != 11) {
+            throw new IllegalStateException(
+                    "O CPF do paciente é obrigatório e deve ter 11 dígitos "
+                            + "para a assinatura."
+            );
+        }
+
+        signer.put("configs", Map.of("cpf", cpfNumeros));
 
         Map<String, Object> variables = new LinkedHashMap<>();
         variables.put("document", document);
