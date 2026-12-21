@@ -8,6 +8,7 @@ import java.util.Map;
 
 import tools.jackson.databind.ObjectMapper;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
@@ -22,6 +23,10 @@ public class AutentiqueService {
 
     private final RestClient autentiqueRestClient;
     private final ObjectMapper objectMapper;
+
+    // true = documentos de teste (sem valor legal). false = produção.
+    @Value("${autentique.sandbox:true}")
+    private boolean sandbox;
 
     public AutentiqueService(
             RestClient autentiqueRestClient,
@@ -71,7 +76,7 @@ public class AutentiqueService {
                         document: $document,
                         signers: $signers,
                         file: $file,
-                        sandbox: true
+                        sandbox: SANDBOX_PLACEHOLDER
                     ) {
                         id
                         name
@@ -88,7 +93,7 @@ public class AutentiqueService {
                         }
                     }
                 }
-                """;
+                """.replace("SANDBOX_PLACEHOLDER", String.valueOf(sandbox));
 
         Map<String, Object> document = Map.of(
                 "name", nomeArquivo
