@@ -1,4 +1,3 @@
-
 package com.contrato.clinica.service;
 
 import com.contrato.clinica.dto.FinalizarAtendimentoRequest;
@@ -531,12 +530,23 @@ public class ContratoService {
 
         boolean todasAssinaram = true;
 
+        // CORREÇÃO: contar somente quem realmente precisa assinar.
+        int totalSignatarios = 0;
+
         for (Object item : assinaturas) {
 
             if (!(item instanceof Map<?, ?> assinatura)) {
                 todasAssinaram = false;
                 break;
             }
+
+            // CORREÇÃO: ignorar quem não tem ação definida (dono da conta).
+            if (!(assinatura.get("action") instanceof Map<?, ?> action)
+                    || action.get("name") == null) {
+                continue;
+            }
+
+            totalSignatarios++;
 
             Object assinaturaConcluida = assinatura.get("signed");
 
@@ -548,6 +558,11 @@ public class ContratoService {
                 todasAssinaram = false;
                 break;
             }
+        }
+
+        // CORREÇÃO: sem nenhum signatário, não considerar como assinado.
+        if (totalSignatarios == 0) {
+            todasAssinaram = false;
         }
 
         System.out.println(
