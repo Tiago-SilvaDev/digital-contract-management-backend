@@ -10,6 +10,7 @@ import com.contrato.clinica.dto.FinalizarAtendimentoRequest;
 import com.contrato.clinica.model.Cliente;
 import com.contrato.clinica.model.Contrato;
 import com.contrato.clinica.service.ContratoService;
+import com.contrato.clinica.service.EmailDominioService;
 
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -31,9 +32,14 @@ import jakarta.validation.Valid;
 public class ContratoController {
 
     private final ContratoService contratoService;
+    private final EmailDominioService emailDominioService;
 
-    public ContratoController(ContratoService contratoService) {
+    public ContratoController(
+            ContratoService contratoService,
+            EmailDominioService emailDominioService) {
+
         this.contratoService = contratoService;
+        this.emailDominioService = emailDominioService;
     }
 
     // CRIAR CONTRATO
@@ -310,6 +316,28 @@ public class ContratoController {
                 contrato.getLinkAssinatura() != null
                         ? contrato.getLinkAssinatura()
                         : ""
+        );
+
+        return ResponseEntity.ok(resposta);
+    }
+
+    // VERIFICAR SE O DOMÍNIO DO E-MAIL EXISTE
+    @GetMapping("/publico/verificar-email")
+    public ResponseEntity<Map<String, Object>> verificarEmail(
+            @RequestParam String email) {
+
+        boolean valido = emailDominioService.dominioExiste(email);
+
+        Map<String, Object> resposta = new LinkedHashMap<>();
+
+        resposta.put("valido", valido);
+
+        resposta.put(
+                "mensagem",
+                valido
+                        ? ""
+                        : "Este e-mail parece não existir. "
+                        + "Confira se digitou corretamente."
         );
 
         return ResponseEntity.ok(resposta);

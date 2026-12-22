@@ -390,13 +390,8 @@ public class ContratoService {
             contrato.setArquivoPdf(arquivoPdf);
             contrato = contratoRepository.save(contrato);
 
+            // O e-mail é opcional: sem ele, a assinatura é feita pelo link.
             String email = contrato.getCliente().getEmail();
-
-            if (email == null || email.isBlank()) {
-                throw new IllegalStateException(
-                        "O cliente não possui e-mail cadastrado."
-                );
-            }
 
             System.out.println("========== ENVIANDO PDF PARA AUTENTIQUE ==========");
 
@@ -404,6 +399,7 @@ public class ContratoService {
                     autentiqueService.enviarPdf(
                             arquivoPdf,
                             "Contrato_" + contrato.getNomeCliente() + ".pdf",
+                            contrato.getCliente().getNome(),
                             email,
                             contrato.getCliente().getCpf(),
                             pdfGerado.paginaAssinatura(),

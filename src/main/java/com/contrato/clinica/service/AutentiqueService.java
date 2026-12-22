@@ -1,4 +1,3 @@
-
 package com.contrato.clinica.service;
 
 import java.util.LinkedHashMap;
@@ -27,6 +26,16 @@ public class AutentiqueService {
     // true = documentos de teste (sem valor legal). false = produção.
     @Value("${autentique.sandbox:true}")
     private boolean sandbox;
+
+    // true = a Autentique confere o CPF do signatário (mais seguro, mas
+    // pode pedir cadastro/senha). false = não exige CPF no signatário.
+    @Value("${autentique.exigircpf:true}")
+    private boolean exigirCpf;
+
+    // true = pede à Autentique para não coletar CPF e data de nascimento
+    // na tela de assinatura. Pode exigir plano corporativo.
+    @Value("${autentique.ignorarcpfnascimento:false}")
+    private boolean ignorarCpfNascimento;
 
     public AutentiqueService(
             RestClient autentiqueRestClient,
@@ -60,6 +69,7 @@ public class AutentiqueService {
     public Map<String, Object> enviarPdf(
             byte[] arquivo,
             String nomeArquivo,
+            String nomePaciente,
             String email,
             String cpf,
             int paginaAssinatura,
@@ -95,9 +105,13 @@ public class AutentiqueService {
                 }
                 """.replace("SANDBOX_PLACEHOLDER", String.valueOf(sandbox));
 
-        Map<String, Object> document = Map.of(
-                "name", nomeArquivo
-        );
+        Map<String, Object> document = new LinkedHashMap<>();
+        document.put("name", nomeArquivo);
+
+        if (ignorarCpfNascimento) {
+            document.put("ignore_cpf", true);
+            document.put("ignore_birthdate", true);
+        }
 
         // Posição da assinatura do paciente (x e y em % da página).
         Map<String, Object> posicao = new LinkedHashMap<>();
@@ -107,21 +121,34 @@ public class AutentiqueService {
         posicao.put("element", "SIGNATURE");
 
         Map<String, Object> signer = new LinkedHashMap<>();
-        signer.put("email", email);
+
+        // Com e-mail, a Autentique também envia o link por e-mail.
+        // Sem e-mail, o signatário é identificado só pelo nome e assina
+        // pelo link que o sistema entrega ao paciente na tela.
+        if (email != null && !email.isBlank()) {
+            signer.put("email", email.trim());
+        } else {
+            signer.put("name", nomePaciente);
+        }
+
         signer.put("action", "SIGN");
         signer.put("positions", List.of(posicao));
 
-        // Exige o CPF do paciente: só quem tem esse CPF consegue assinar.
-        String cpfNumeros = cpf == null ? "" : cpf.replaceAll("\\D", "");
+        // Opcional: exige o CPF do paciente na Autentique. Só quem tem esse
+        // CPF consegue assinar, mas a tela pode pedir cadastro e senha.
+        if (exigirCpf) {
 
-        if (cpfNumeros.length() != 11) {
-            throw new IllegalStateException(
-                    "O CPF do paciente é obrigatório e deve ter 11 dígitos "
-                            + "para a assinatura."
-            );
+            String cpfNumeros = cpf == null ? "" : cpf.replaceAll("\\D", "");
+
+            if (cpfNumeros.length() != 11) {
+                throw new IllegalStateException(
+                        "O CPF do paciente é obrigatório e deve ter 11 dígitos "
+                                + "para a assinatura."
+                );
+            }
+
+            signer.put("configs", Map.of("cpf", cpfNumeros));
         }
-
-        signer.put("configs", Map.of("cpf", cpfNumeros));
 
         Map<String, Object> variables = new LinkedHashMap<>();
         variables.put("document", document);
