@@ -624,6 +624,21 @@ public class ContratoService {
         return contratoRepository.save(contrato);
     }
 
+    // EXCLUIR CONTRATO
+    @Transactional
+    public void excluirContrato(Long id) {
+
+        Contrato contrato = buscarContratoPorId(id);
+
+        if ("ASSINADO".equalsIgnoreCase(contrato.getStatusAssinatura())) {
+            throw new IllegalStateException(
+                    "Contratos assinados não podem ser excluídos."
+            );
+        }
+
+        contratoRepository.delete(contrato);
+    }
+
     // BUSCAR CONTRATO PELO TOKEN
     public Contrato buscarPorToken(String token) {
 

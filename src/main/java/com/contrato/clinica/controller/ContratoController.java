@@ -193,6 +193,16 @@ public class ContratoController {
         return ResponseEntity.ok(contrato);
     }
 
+    // EXCLUIR CONTRATO
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> excluirContrato(
+            @PathVariable Long id) {
+
+        contratoService.excluirContrato(id);
+
+        return ResponseEntity.noContent().build();
+    }
+
     // CRIAR CONTRATO PARA CLIENTE
     @PostMapping("/{clienteId}")
     public ResponseEntity<Contrato> criarContratoParaCliente(
