@@ -37,6 +37,12 @@ public class AutentiqueService {
     @Value("${autentique.ignorarcpfnascimento:false}")
     private boolean ignorarCpfNascimento;
 
+    // true = o signatário é cadastrado com o e-mail do paciente (a Autentique
+    // envia o link por e-mail e pode pedir confirmação por e-mail).
+    // false = o signatário vai só com o nome e assina direto pelo link.
+    @Value("${autentique.enviaremail:true}")
+    private boolean enviarEmail;
+
     public AutentiqueService(
             RestClient autentiqueRestClient,
             ObjectMapper objectMapper) {
@@ -125,7 +131,7 @@ public class AutentiqueService {
         // Com e-mail, a Autentique também envia o link por e-mail.
         // Sem e-mail, o signatário é identificado só pelo nome e assina
         // pelo link que o sistema entrega ao paciente na tela.
-        if (email != null && !email.isBlank()) {
+        if (enviarEmail && email != null && !email.isBlank()) {
             signer.put("email", email.trim());
         } else {
             signer.put("name", nomePaciente);
